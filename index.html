@@ -1,0 +1,1192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>美团 AI 聊天机器人改善页面</title>
+  <style>
+    :root {
+      --meituan: #ffd100;
+      --ink: #1f2933;
+      --muted: #697586;
+      --line: #d9dee7;
+      --page: #f4f6f8;
+      --panel: #ffffff;
+      --green: #1f9d73;
+      --blue: #2563eb;
+      --red: #d64545;
+      --orange: #f59e0b;
+      --soft-yellow: #fff7cf;
+      --soft-green: #e9f8ef;
+      --soft-blue: #edf4ff;
+      --shadow: 0 18px 48px rgba(17, 24, 39, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background:
+        linear-gradient(180deg, #fff8d8 0%, #f6f7fb 34%, #eef2f5 100%);
+      letter-spacing: 0;
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    .page {
+      min-height: 100vh;
+      padding: 28px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      max-width: 1280px;
+      margin: 0 auto 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .logo {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: var(--meituan);
+      color: #111827;
+      font-weight: 900;
+      box-shadow: 0 8px 18px rgba(196, 153, 0, 0.2);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 26px;
+      line-height: 1.2;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .status {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .top-actions {
+      display: grid;
+      gap: 10px;
+      justify-items: end;
+    }
+
+    .language-switch {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      border: 1px solid rgba(31, 41, 51, 0.12);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.82);
+    }
+
+    .language-switch.compact {
+      flex: 0 0 auto;
+      background: rgba(255, 255, 255, 0.48);
+      border-color: rgba(17, 24, 39, 0.12);
+    }
+
+    .lang-btn {
+      min-width: 46px;
+      height: 30px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: #344054;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .lang-btn.is-active {
+      background: #111827;
+      color: #fff;
+    }
+
+    .tag {
+      padding: 7px 10px;
+      border: 1px solid rgba(31, 41, 51, 0.12);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      color: #344054;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(393px, 430px) 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .phone-wrap {
+      display: grid;
+      place-items: center;
+      min-width: 0;
+    }
+
+    .phone {
+      width: 393px;
+      height: 852px;
+      max-width: 100%;
+      aspect-ratio: 393 / 852;
+      border-radius: 34px;
+      background: #111827;
+      padding: 12px;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+
+    .screen {
+      height: 100%;
+      overflow: hidden;
+      border-radius: 26px;
+      background: #f6f7f9;
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      position: relative;
+    }
+
+    .phone::before {
+      content: "";
+      position: absolute;
+      top: 19px;
+      left: 50%;
+      z-index: 4;
+      width: 124px;
+      height: 36px;
+      border-radius: 999px;
+      background: #05070a;
+      transform: translateX(-50%);
+    }
+
+    .phone::after {
+      content: "";
+      position: absolute;
+      bottom: 22px;
+      left: 50%;
+      z-index: 4;
+      width: 132px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(17, 24, 39, 0.72);
+      transform: translateX(-50%);
+    }
+
+    .app-header {
+      background: var(--meituan);
+      padding: 52px 18px 14px;
+    }
+
+    .app-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .back {
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.56);
+      cursor: pointer;
+    }
+
+    .assistant-title {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .assistant-title strong {
+      display: block;
+      font-size: 18px;
+    }
+
+    .assistant-title span {
+      display: block;
+      margin-top: 2px;
+      color: rgba(31, 41, 51, 0.72);
+      font-size: 12px;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #111827;
+      color: var(--meituan);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+    }
+
+    .context-strip {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line);
+      background: #fff;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .context-pill {
+      flex: 0 0 auto;
+      padding: 7px 9px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #435161;
+      font-size: 12px;
+    }
+
+    .context-pill.active {
+      background: #111827;
+      color: #fff;
+    }
+
+    .chat {
+      padding: 16px 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scroll-behavior: smooth;
+    }
+
+    .message {
+      max-width: 88%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      line-height: 1.55;
+      font-size: 14px;
+    }
+
+    .bot {
+      align-self: flex-start;
+      background: #fff;
+      border: 1px solid #e6e9ee;
+      border-top-left-radius: 4px;
+    }
+
+    .user {
+      align-self: flex-end;
+      background: var(--meituan);
+      border-top-right-radius: 4px;
+    }
+
+    .smart-card {
+      align-self: stretch;
+      background: #fff;
+      border: 1px solid #e4e7ec;
+      border-radius: 8px;
+      padding: 12px;
+      box-shadow: 0 8px 20px rgba(17, 24, 39, 0.06);
+    }
+
+    .smart-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .smart-head strong {
+      font-size: 15px;
+    }
+
+    .score {
+      color: var(--green);
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .choice {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      padding: 10px 0;
+      border-top: 1px solid #edf0f4;
+    }
+
+    .choice:first-of-type {
+      border-top: 0;
+    }
+
+    .choice strong {
+      display: block;
+      font-size: 14px;
+    }
+
+    .choice span {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .price {
+      color: #111827;
+      font-weight: 800;
+    }
+
+    .alert {
+      align-self: stretch;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 9px;
+      padding: 11px;
+      border-radius: 8px;
+      background: #fff3df;
+      border: 1px solid #ffd59b;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .typing {
+      align-self: flex-start;
+      display: none;
+      gap: 4px;
+      padding: 10px 12px;
+      border: 1px solid #e6e9ee;
+      border-radius: 12px;
+      border-top-left-radius: 4px;
+      background: #fff;
+    }
+
+    .typing.is-visible {
+      display: flex;
+    }
+
+    .typing i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #98a2b3;
+      animation: bounce 1s infinite ease-in-out;
+    }
+
+    .typing i:nth-child(2) {
+      animation-delay: 0.12s;
+    }
+
+    .typing i:nth-child(3) {
+      animation-delay: 0.24s;
+    }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+      40% { transform: translateY(-4px); opacity: 1; }
+    }
+
+    .alert-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--orange);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+    }
+
+    .quick-actions {
+      padding: 10px 12px 12px;
+      background: #fff;
+      border-top: 1px solid var(--line);
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .quick-btn {
+      height: 54px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      background: #fff;
+      color: #2f3a48;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      gap: 2px;
+      font-size: 11px;
+    }
+
+    .quick-btn b {
+      font-size: 17px;
+      line-height: 1;
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    .input-row input {
+      min-width: 0;
+      border: 1px solid #d7dce5;
+      border-radius: 999px;
+      padding: 10px 13px;
+      background: #f8fafc;
+      color: #344054;
+    }
+
+    .send {
+      border: 0;
+      border-radius: 999px;
+      padding: 0 15px;
+      background: #111827;
+      color: #fff;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .main {
+      min-width: 0;
+      display: grid;
+      gap: 18px;
+    }
+
+    .section {
+      padding: 22px;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid rgba(217, 222, 231, 0.9);
+      border-radius: 8px;
+      box-shadow: 0 10px 28px rgba(17, 24, 39, 0.06);
+    }
+
+    .section h2 {
+      margin: 0 0 8px;
+      font-size: 22px;
+    }
+
+    .section > p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .feature {
+      min-height: 148px;
+      padding: 15px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .feature .icon {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .feature:nth-child(1) .icon { background: var(--soft-yellow); }
+    .feature:nth-child(2) .icon { background: var(--soft-blue); color: var(--blue); }
+    .feature:nth-child(3) .icon { background: var(--soft-green); color: var(--green); }
+    .feature:nth-child(4) .icon { background: #ffecea; color: var(--red); }
+    .feature:nth-child(5) .icon { background: #eef2ff; color: #4f46e5; }
+    .feature:nth-child(6) .icon { background: #ecfeff; color: #0891b2; }
+
+    .feature h3 {
+      margin: 0 0 7px;
+      font-size: 16px;
+    }
+
+    .feature p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .scenario {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .step {
+      background: #f8fafc;
+      border: 1px solid #e4e7ec;
+      border-radius: 8px;
+      padding: 14px;
+      min-height: 132px;
+    }
+
+    .step span {
+      display: inline-grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      margin-bottom: 9px;
+      border-radius: 50%;
+      background: #111827;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .step h3 {
+      margin: 0 0 7px;
+      font-size: 15px;
+    }
+
+    .step p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .mapping {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .map-item {
+      border: 1px solid #e1e6ef;
+      border-radius: 8px;
+      padding: 10px;
+      background: #fff;
+      min-height: 78px;
+    }
+
+    .map-item b {
+      display: block;
+      color: #111827;
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+
+    .map-item span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .bottom-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .primary, .secondary {
+      border: 0;
+      border-radius: 8px;
+      padding: 11px 14px;
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .primary {
+      background: #111827;
+      color: #fff;
+    }
+
+    .secondary {
+      background: var(--meituan);
+      color: #111827;
+    }
+
+    @media (max-width: 1040px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 780px) {
+      .page {
+        padding: 16px;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .status {
+        justify-content: flex-start;
+      }
+
+      .top-actions {
+        justify-items: start;
+      }
+
+      .feature-grid,
+      .scenario,
+      .mapping {
+        grid-template-columns: 1fr;
+      }
+
+      .brand h1 {
+        font-size: 22px;
+      }
+
+      .section {
+        padding: 18px;
+      }
+
+      .phone {
+        width: min(100%, 393px);
+        height: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">美</div>
+        <div>
+          <h1>美团 APP AI 聊天机器人改善页面</h1>
+          <p>基于用户访谈需求，把“咨询客服”升级为“消费决策与问题处理助手”。</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="language-switch" aria-label="语言切换">
+          <button class="lang-btn is-active" data-lang="zh">中文</button>
+          <button class="lang-btn" data-lang="ko">한국어</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+        </div>
+        <div class="status" aria-label="设计重点">
+          <span class="tag">中文交互</span>
+          <span class="tag">多场景识别</span>
+          <span class="tag">订单与优惠联动</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="phone-wrap" aria-label="美团 AI 助手手机界面原型">
+        <div class="phone">
+          <div class="screen">
+            <section class="app-header">
+              <div class="app-row">
+                <button class="back" aria-label="返回">‹</button>
+                <div class="assistant-title">
+                  <strong>美团 AI 助手</strong>
+                  <span>正在结合位置、预算、订单与优惠为你服务</span>
+                </div>
+                <div class="language-switch compact" aria-label="手机语言切换">
+                  <button class="lang-btn is-active" data-lang="zh">中</button>
+                  <button class="lang-btn" data-lang="ko">한</button>
+                  <button class="lang-btn" data-lang="en">EN</button>
+                </div>
+                <div class="avatar">AI</div>
+              </div>
+            </section>
+
+            <nav class="context-strip" aria-label="场景切换">
+              <span class="context-pill active">午餐推荐</span>
+              <span class="context-pill">订单异常</span>
+              <span class="context-pill">优惠匹配</span>
+              <span class="context-pill">会员权益</span>
+              <span class="context-pill">售后处理</span>
+            </nav>
+
+            <section class="chat" aria-label="聊天内容" id="chat">
+              <div class="message bot">我看到你常在工作日 12:10 左右点轻食，今天附近有满减和准时达活动。要我按预算和口味帮你筛选吗？</div>
+              <div class="message user">预算 35 元以内，想吃清淡一点，最好快点送到。</div>
+              <div class="smart-card">
+                <div class="smart-head">
+                  <strong>智能推荐方案</strong>
+                  <span class="score">匹配度 96%</span>
+                </div>
+                <div class="choice">
+                  <div>
+                    <strong>低脂鸡胸沙拉 + 无糖茶</strong>
+                    <span>预计 23 分钟送达，可用 8 元券，符合清淡偏好</span>
+                  </div>
+                  <div class="price">¥31.8</div>
+                </div>
+                <div class="choice">
+                  <div>
+                    <strong>番茄牛肉米线</strong>
+                    <span>同类评分 4.8，热量较低，支持会员配送券</span>
+                  </div>
+                  <div class="price">¥29.5</div>
+                </div>
+              </div>
+              <div class="alert">
+                <div class="alert-icon">!</div>
+                <div><strong>主动提醒：</strong>你昨天收藏的药品补货了，会员券今晚 24:00 到期；当前订单若延迟超过 10 分钟，可自动申请补偿。</div>
+              </div>
+              <div class="message bot">需要我直接下单第一项，并自动使用最优优惠吗？也可以查看规则说明。</div>
+              <div class="typing" id="typing" aria-label="AI 正在输入">
+                <i></i>
+                <i></i>
+                <i></i>
+              </div>
+            </section>
+
+            <section class="quick-actions" aria-label="快捷操作">
+              <div class="quick-grid">
+                <button class="quick-btn" data-prompt="帮我找当前订单能用的最优优惠"><b>¥</b>找优惠</button>
+                <button class="quick-btn" data-prompt="帮我比较附近评分高、配送快、价格合适的商品"><b>≋</b>比商品</button>
+                <button class="quick-btn" data-prompt="给我解释一下退款规则和优惠券使用规则"><b>?</b>问规则</button>
+                <button class="quick-btn" data-prompt="我的订单延迟了，帮我处理售后"><b>✓</b>办售后</button>
+              </div>
+              <div class="input-row">
+                <input id="chatInput" value="帮我选最划算且最快的方案" aria-label="输入消息">
+                <button class="send" id="sendBtn">发送</button>
+              </div>
+            </section>
+          </div>
+        </div>
+      </aside>
+
+      <section class="main">
+        <section class="section">
+          <h2>核心改善方向</h2>
+          <p>新版 AI 不只是回答问题，而是在用户点外卖、买药、买生鲜、查订单、找优惠和处理售后时，主动理解场景并完成下一步操作。</p>
+          <div class="feature-grid">
+            <article class="feature">
+              <div class="icon">1</div>
+              <h3>情境识别与消费决策</h3>
+              <p>结合品类、地点、时间、预算、偏好和购买目的，给出可直接选择的商品或服务方案。</p>
+            </article>
+            <article class="feature">
+              <div class="icon">2</div>
+              <h3>个性化记忆与推荐</h3>
+              <p>记住用户历史偏好、忌口、消费习惯和常用地址，减少重复输入，提升回答准确度。</p>
+            </article>
+            <article class="feature">
+              <div class="icon">3</div>
+              <h3>优惠自动匹配</h3>
+              <p>自动比较会员券、店铺券、平台券和满减规则，推荐最省钱的组合。</p>
+            </article>
+            <article class="feature">
+              <div class="icon">4</div>
+              <h3>订单异常实时提醒</h3>
+              <p>对配送延迟、缺货、订单错误、优惠到期等情况及时提醒，并提供可执行方案。</p>
+            </article>
+            <article class="feature">
+              <div class="icon">5</div>
+              <h3>规则解释与多轮对话</h3>
+              <p>把退款政策、优惠限制、会员权益等复杂规则翻译成用户听得懂的中文。</p>
+            </article>
+            <article class="feature">
+              <div class="icon">6</div>
+              <h3>自主问题处理</h3>
+              <p>支持订单变更、退款申请、发票开具、补偿申请等任务，减少用户跳转页面。</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="section">
+          <h2>推荐交互流程</h2>
+          <p>把用户需求串成一个完整闭环：识别需求、推荐方案、解释规则、执行操作、持续提醒。</p>
+          <div class="scenario">
+            <article class="step">
+              <span>01</span>
+              <h3>识别场景</h3>
+              <p>用户说“想吃清淡一点”，AI 自动判断是外卖决策，并读取预算、口味和配送时间。</p>
+            </article>
+            <article class="step">
+              <span>02</span>
+              <h3>生成方案</h3>
+              <p>比较价格、评分、配送速度、复购记录和优惠后，给出 2-3 个最优选择。</p>
+            </article>
+            <article class="step">
+              <span>03</span>
+              <h3>说明原因</h3>
+              <p>告诉用户为什么推荐、用了哪些券、有哪些规则限制，降低决策成本。</p>
+            </article>
+            <article class="step">
+              <span>04</span>
+              <h3>直接处理</h3>
+              <p>用户确认后，AI 可完成下单、改地址、申请退款、开发票或提交异常反馈。</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="section">
+          <h2>需求表映射</h2>
+          <p>下方把原始 D1-D15 用户需求转化为页面里的功能模块，方便用于汇报或课程作业说明。</p>
+          <div class="mapping">
+            <div class="map-item"><b>D1 D2</b><span>情境识别、预算与偏好推荐</span></div>
+            <div class="map-item"><b>D3 D9</b><span>多轮记忆、个性化学习回答</span></div>
+            <div class="map-item"><b>D4 D5</b><span>生活推荐、复购时机预测</span></div>
+            <div class="map-item"><b>D6 D12</b><span>优惠匹配、消费信息提醒</span></div>
+            <div class="map-item"><b>D7</b><span>配送延迟、缺货、订单错误提醒</span></div>
+            <div class="map-item"><b>D8 D10</b><span>订单、支付、会员、优惠一站式连接</span></div>
+            <div class="map-item"><b>D11</b><span>价格、品质、评价比较分析</span></div>
+            <div class="map-item"><b>D13</b><span>退款政策、券规则、会员规则解释</span></div>
+            <div class="map-item"><b>D14</b><span>语音、文字、快捷按钮多通道沟通</span></div>
+            <div class="map-item"><b>D15</b><span>改订单、退款、开票等自动处理</span></div>
+          </div>
+          <div class="bottom-actions">
+            <button class="primary">进入 AI 助手</button>
+            <button class="secondary">查看最优优惠</button>
+            <button class="secondary">处理订单异常</button>
+          </div>
+        </section>
+      </section>
+    </div>
+  </main>
+  <script>
+    const chat = document.querySelector("#chat");
+    const input = document.querySelector("#chatInput");
+    const sendBtn = document.querySelector("#sendBtn");
+    const quickButtons = document.querySelectorAll(".quick-btn");
+    const langButtons = document.querySelectorAll(".lang-btn");
+    let currentLang = "zh";
+
+    const copy = {
+      zh: {
+        htmlLang: "zh-CN",
+        title: "美团 APP AI 聊天机器人改善页面",
+        subtitle: "基于用户访谈需求，把“咨询客服”升级为“消费决策与问题处理助手”。",
+        tags: ["中文交互", "多场景识别", "订单与优惠联动"],
+        assistant: "美团 AI 助手",
+        assistantSub: "正在结合位置、预算、订单与优惠为你服务",
+        contexts: ["午餐推荐", "订单异常", "优惠匹配", "会员权益", "售后处理"],
+        seedBot: "我看到你常在工作日 12:10 左右点轻食，今天附近有满减和准时达活动。要我按预算和口味帮你筛选吗？",
+        seedUser: "预算 35 元以内，想吃清淡一点，最好快点送到。",
+        smartTitle: "智能推荐方案",
+        score: "匹配度 96%",
+        choice1Title: "低脂鸡胸沙拉 + 无糖茶",
+        choice1Desc: "预计 23 分钟送达，可用 8 元券，符合清淡偏好",
+        choice2Title: "番茄牛肉米线",
+        choice2Desc: "同类评分 4.8，热量较低，支持会员配送券",
+        alertTitle: "主动提醒：",
+        alertText: "你昨天收藏的药品补货了，会员券今晚 24:00 到期；当前订单若延迟超过 10 分钟，可自动申请补偿。",
+        seedBot2: "需要我直接下单第一项，并自动使用最优优惠吗？也可以查看规则说明。",
+        quick: [
+          ["¥", "找优惠", "帮我找当前订单能用的最优优惠"],
+          ["≋", "比商品", "帮我比较附近评分高、配送快、价格合适的商品"],
+          ["?", "问规则", "给我解释一下退款规则和优惠券使用规则"],
+          ["✓", "办售后", "我的订单延迟了，帮我处理售后"]
+        ],
+        inputValue: "帮我选最划算且最快的方案",
+        send: "发送",
+        sections: [
+          ["核心改善方向", "新版 AI 不只是回答问题，而是在用户点外卖、买药、买生鲜、查订单、找优惠和处理售后时，主动理解场景并完成下一步操作。"],
+          ["推荐交互流程", "把用户需求串成一个完整闭环：识别需求、推荐方案、解释规则、执行操作、持续提醒。"],
+          ["需求表映射", "下方把原始 D1-D15 用户需求转化为页面里的功能模块，方便用于汇报或课程作业说明。"]
+        ],
+        features: [
+          ["情境识别与消费决策", "结合品类、地点、时间、预算、偏好和购买目的，给出可直接选择的商品或服务方案。"],
+          ["个性化记忆与推荐", "记住用户历史偏好、忌口、消费习惯和常用地址，减少重复输入，提升回答准确度。"],
+          ["优惠自动匹配", "自动比较会员券、店铺券、平台券和满减规则，推荐最省钱的组合。"],
+          ["订单异常实时提醒", "对配送延迟、缺货、订单错误、优惠到期等情况及时提醒，并提供可执行方案。"],
+          ["规则解释与多轮对话", "把退款政策、优惠限制、会员权益等复杂规则翻译成用户听得懂的中文。"],
+          ["自主问题处理", "支持订单变更、退款申请、发票开具、补偿申请等任务，减少用户跳转页面。"]
+        ],
+        steps: [
+          ["识别场景", "用户说“想吃清淡一点”，AI 自动判断是外卖决策，并读取预算、口味和配送时间。"],
+          ["生成方案", "比较价格、评分、配送速度、复购记录和优惠后，给出 2-3 个最优选择。"],
+          ["说明原因", "告诉用户为什么推荐、用了哪些券、有哪些规则限制，降低决策成本。"],
+          ["直接处理", "用户确认后，AI 可完成下单、改地址、申请退款、开发票或提交异常反馈。"]
+        ],
+        maps: ["情境识别、预算与偏好推荐", "多轮记忆、个性化学习回答", "生活推荐、复购时机预测", "优惠匹配、消费信息提醒", "配送延迟、缺货、订单错误提醒", "订单、支付、会员、优惠一站式连接", "价格、品质、评价比较分析", "退款政策、券规则、会员规则解释", "语音、文字、快捷按钮多通道沟通", "改订单、退款、开票等自动处理"],
+        bottom: ["进入 AI 助手", "查看最优优惠", "处理订单异常"],
+        replies: {
+          deal: "我已为你比较平台券、店铺券、会员配送券和满减规则。当前最优方案是：先用 8 元店铺券，再叠加会员配送券，预计可省 12.5 元。",
+          issue: "我检测到订单可能延迟。建议先联系骑手确认位置；如果超过预计时间 10 分钟，我可以帮你自动申请配送补偿，并同步提醒商家处理。",
+          rule: "简单说：未出餐前通常可直接申请退款；已出餐后需要商家确认。优惠券如果因商家缺货或配送异常导致订单取消，一般会退回到账户。",
+          compare: "我会按价格、评分、配送速度、近期差评和你的历史偏好比较。当前推荐优先级是：评分 4.8 以上、30 分钟内送达、优惠后 35 元以内。",
+          service: "可以，我可以继续帮你完成售后。请选择：修改订单、申请退款、申请补偿、开具发票。为了减少跳转，我会在聊天里一步步确认。",
+          food: "按你的预算和清淡偏好，我推荐低脂鸡胸沙拉套餐：预计 23 分钟送达，优惠后 31.8 元。备选是番茄牛肉米线，价格更低但配送慢 6 分钟。",
+          fallback: "我理解你的需求了。为了给出更准确的方案，我会结合你的预算、位置、历史订单、优惠券和当前订单状态来判断。你可以继续问：找优惠、比商品、订单延迟、退款规则或办理售后。"
+        }
+      },
+      ko: {
+        htmlLang: "ko",
+        title: "메이퇀 APP AI 챗봇 개선 화면",
+        subtitle: "사용자 인터뷰 요구를 바탕으로 상담형 고객센터를 소비 결정과 문제 해결 도우미로 개선했습니다.",
+        tags: ["한국어 대화", "다중 상황 인식", "주문과 혜택 연동"],
+        assistant: "메이퇀 AI 도우미",
+        assistantSub: "위치, 예산, 주문, 쿠폰을 함께 분석해 도와드려요",
+        contexts: ["점심 추천", "주문 이상", "혜택 매칭", "회원 혜택", "사후 처리"],
+        seedBot: "평일 12:10쯤 가벼운 음식을 자주 주문하시네요. 오늘 주변에 즉시 할인과 정시 배송 이벤트가 있어요. 예산과 취향에 맞춰 골라드릴까요?",
+        seedUser: "35위안 안에서 담백하고 빨리 오는 메뉴가 좋아요.",
+        smartTitle: "스마트 추천안",
+        score: "매칭도 96%",
+        choice1Title: "저지방 닭가슴살 샐러드 + 무가당 차",
+        choice1Desc: "예상 23분 배송, 8위안 쿠폰 사용 가능, 담백한 취향에 적합",
+        choice2Title: "토마토 소고기 쌀국수",
+        choice2Desc: "동종 평점 4.8, 비교적 낮은 칼로리, 회원 배송 쿠폰 지원",
+        alertTitle: "선제 알림:",
+        alertText: "어제 찜한 의약품이 재입고됐고, 회원 쿠폰은 오늘 24:00에 만료됩니다. 현재 주문이 10분 이상 지연되면 보상을 자동 신청할 수 있어요.",
+        seedBot2: "첫 번째 메뉴로 바로 주문하고 최적 쿠폰을 자동 적용할까요? 규칙 설명도 확인할 수 있어요.",
+        quick: [
+          ["¥", "혜택 찾기", "현재 주문에 쓸 수 있는 최적 혜택을 찾아줘"],
+          ["≋", "상품 비교", "주변의 평점 높고 배송 빠르며 가격이 알맞은 상품을 비교해줘"],
+          ["?", "규칙 문의", "환불 규정과 쿠폰 사용 규칙을 설명해줘"],
+          ["✓", "사후 처리", "주문이 지연됐어. 사후 처리를 도와줘"]
+        ],
+        inputValue: "가장 합리적이고 빠른 선택지를 골라줘",
+        send: "전송",
+        sections: [
+          ["핵심 개선 방향", "새로운 AI는 단순 답변을 넘어 외식, 의약품, 신선식품, 주문 조회, 할인 검색, 사후 처리 상황을 이해하고 다음 행동까지 제안합니다."],
+          ["추천 상호작용 흐름", "사용자 요구를 상황 인식, 추천, 규칙 설명, 실행, 지속 알림의 완성된 흐름으로 연결합니다."],
+          ["요구사항 매핑", "아래는 D1-D15 요구사항을 화면의 기능 모듈로 전환한 내용입니다."]
+        ],
+        features: [
+          ["상황 인식과 소비 결정", "품목, 위치, 시간, 예산, 선호도, 구매 목적을 결합해 바로 선택 가능한 서비스를 제안합니다."],
+          ["개인화 기억과 추천", "과거 선호, 기피 음식, 소비 습관, 자주 쓰는 주소를 기억해 반복 입력을 줄입니다."],
+          ["혜택 자동 매칭", "회원 쿠폰, 매장 쿠폰, 플랫폼 쿠폰, 할인 조건을 비교해 가장 절약되는 조합을 추천합니다."],
+          ["주문 이상 실시간 알림", "배송 지연, 품절, 주문 오류, 쿠폰 만료를 제때 알려주고 실행 가능한 해결책을 제공합니다."],
+          ["규칙 설명과 다중 대화", "환불 정책, 쿠폰 제한, 회원 혜택을 이해하기 쉬운 말로 설명합니다."],
+          ["자율 문제 해결", "주문 변경, 환불 신청, 영수증 발급, 보상 신청 등을 대화 안에서 처리합니다."]
+        ],
+        steps: [
+          ["상황 인식", "사용자가 담백한 음식을 원한다고 말하면 AI가 외식 주문 상황으로 판단하고 예산, 취향, 배송 시간을 읽습니다."],
+          ["추천 생성", "가격, 평점, 배송 속도, 재구매 기록, 할인 후 금액을 비교해 2-3개의 최적 선택지를 제시합니다."],
+          ["이유 설명", "추천 이유, 적용 쿠폰, 규칙 제한을 알려 사용자의 결정 부담을 낮춥니다."],
+          ["직접 처리", "사용자가 확인하면 AI가 주문, 주소 변경, 환불 신청, 영수증 발급, 이상 신고를 처리합니다."]
+        ],
+        maps: ["상황 인식, 예산과 선호 추천", "다중 대화 기억, 개인화 학습 응답", "생활 추천, 재구매 시점 예측", "혜택 매칭, 소비 정보 알림", "배송 지연, 품절, 주문 오류 알림", "주문, 결제, 회원, 쿠폰 통합 연결", "가격, 품질, 리뷰 비교 분석", "환불 정책, 쿠폰 규칙, 회원 규칙 설명", "음성, 텍스트, 단축 버튼 상호작용", "주문 변경, 환불, 영수증 자동 처리"],
+        bottom: ["AI 도우미 시작", "최적 혜택 보기", "주문 이상 처리"],
+        replies: {
+          deal: "플랫폼 쿠폰, 매장 쿠폰, 회원 배송 쿠폰, 할인 조건을 비교했어요. 현재 최적 조합은 8위안 매장 쿠폰과 회원 배송 쿠폰을 함께 쓰는 방식이며 약 12.5위안을 절약할 수 있어요.",
+          issue: "주문 지연 가능성이 감지됐어요. 먼저 라이더 위치를 확인하고, 예상 시간보다 10분 이상 늦어지면 배송 보상을 자동 신청해드릴 수 있어요.",
+          rule: "간단히 말하면 조리 전에는 보통 바로 환불 신청이 가능하고, 조리 후에는 매장 확인이 필요합니다. 매장 품절이나 배송 이상으로 취소되면 쿠폰은 일반적으로 계정으로 반환됩니다.",
+          compare: "가격, 평점, 배송 속도, 최근 부정 리뷰, 과거 취향을 기준으로 비교할게요. 현재 우선 조건은 평점 4.8 이상, 30분 내 배송, 할인 후 35위안 이하입니다.",
+          service: "네, 사후 처리를 이어서 도와드릴게요. 주문 수정, 환불 신청, 보상 신청, 영수증 발급 중 선택할 수 있습니다.",
+          food: "예산과 담백한 취향을 기준으로 저지방 닭가슴살 샐러드 세트를 추천해요. 예상 23분 배송, 할인 후 31.8위안입니다. 대안은 토마토 소고기 쌀국수예요.",
+          fallback: "요구를 이해했어요. 더 정확한 답을 위해 예산, 위치, 주문 기록, 쿠폰, 현재 주문 상태를 함께 판단할게요. 혜택 찾기, 상품 비교, 주문 지연, 환불 규칙, 사후 처리를 물어볼 수 있어요."
+        }
+      },
+      en: {
+        htmlLang: "en",
+        title: "Meituan App AI Chatbot Improvement Page",
+        subtitle: "Based on user interview needs, the chatbot is upgraded from customer support to a decision-making and problem-solving assistant.",
+        tags: ["English chat", "Context awareness", "Order and coupon linkage"],
+        assistant: "Meituan AI Assistant",
+        assistantSub: "Using location, budget, orders, and coupons to help you",
+        contexts: ["Lunch picks", "Order issues", "Coupon match", "Membership", "After-sales"],
+        seedBot: "I noticed you often order light meals around 12:10 on weekdays. There are nearby discounts and on-time delivery offers today. Want me to filter by budget and taste?",
+        seedUser: "Within 35 yuan, something light, and preferably fast.",
+        smartTitle: "Smart recommendation",
+        score: "96% match",
+        choice1Title: "Low-fat chicken salad + unsweetened tea",
+        choice1Desc: "Estimated 23 min delivery, 8 yuan coupon available, fits your light taste",
+        choice2Title: "Tomato beef rice noodles",
+        choice2Desc: "4.8 rating in category, lower calories, supports member delivery coupon",
+        alertTitle: "Proactive alert:",
+        alertText: "The medicine you saved yesterday is back in stock. Your member coupon expires at 24:00 tonight. If this order is delayed over 10 minutes, compensation can be requested automatically.",
+        seedBot2: "Should I place the first order and apply the best coupon automatically? You can also view the rules.",
+        quick: [
+          ["¥", "Coupons", "Find the best coupon for my current order"],
+          ["≋", "Compare", "Compare nearby products with high ratings, fast delivery, and fair prices"],
+          ["?", "Rules", "Explain the refund policy and coupon rules"],
+          ["✓", "Support", "My order is delayed. Help me handle after-sales support"]
+        ],
+        inputValue: "Help me choose the fastest and best-value option",
+        send: "Send",
+        sections: [
+          ["Core Improvements", "The new AI does more than answer questions. It understands takeout, medicine, grocery, order tracking, coupon search, and after-sales scenarios, then suggests the next action."],
+          ["Interaction Flow", "User needs are connected into a complete loop: understand, recommend, explain, execute, and keep alerting."],
+          ["Requirement Mapping", "The original D1-D15 needs are converted into visible product modules for presentation or coursework."]
+        ],
+        features: [
+          ["Context-aware decisions", "Combine category, location, time, budget, preference, and purchase intent to provide ready-to-select options."],
+          ["Personalized memory", "Remember preferences, restrictions, habits, and frequent addresses to reduce repeated input."],
+          ["Automatic coupon matching", "Compare member coupons, shop coupons, platform coupons, and discounts to recommend the best savings."],
+          ["Real-time order alerts", "Notify users about delivery delays, stockouts, order errors, and coupon expiration with actionable options."],
+          ["Rule explanation", "Translate refund policies, coupon limits, and membership benefits into easy language."],
+          ["Autonomous issue handling", "Handle order changes, refunds, invoices, and compensation requests directly in chat."]
+        ],
+        steps: [
+          ["Recognize context", "When the user asks for a light meal, AI detects a takeout decision and reads budget, taste, and delivery time."],
+          ["Generate options", "Compare price, rating, delivery speed, repurchase history, and post-discount cost to offer 2-3 optimal choices."],
+          ["Explain reasons", "Show why each option is recommended, which coupons are used, and what limits apply."],
+          ["Handle directly", "After confirmation, AI can order, change address, request refund, issue invoice, or report a problem."]
+        ],
+        maps: ["Context recognition, budget and preference recommendation", "Multi-turn memory, personalized learning response", "Lifestyle recommendation, repurchase timing prediction", "Coupon matching, consumption information alerts", "Delivery delay, stockout, order error alerts", "Integrated order, payment, membership, coupon connection", "Price, quality, review comparison", "Refund policy, coupon rule, membership rule explanation", "Voice, text, quick-button interaction", "Order changes, refunds, invoice automation"],
+        bottom: ["Enter AI Assistant", "View Best Coupon", "Handle Order Issue"],
+        replies: {
+          deal: "I compared platform coupons, shop coupons, member delivery coupons, and discount rules. The best option is to use the 8 yuan shop coupon plus the member delivery coupon, saving about 12.5 yuan.",
+          issue: "I detected a possible order delay. I suggest checking the rider location first. If it is over 10 minutes late, I can automatically request delivery compensation and notify the merchant.",
+          rule: "In short: before cooking starts, refunds are usually direct. After cooking starts, merchant confirmation is needed. If cancellation is caused by stockout or delivery issues, coupons usually return to your account.",
+          compare: "I will compare price, rating, delivery speed, recent negative reviews, and your past preferences. Current priority: rating above 4.8, delivery within 30 minutes, and under 35 yuan after discounts.",
+          service: "Sure, I can continue with after-sales support. Choose one: modify order, request refund, request compensation, or issue invoice.",
+          food: "Based on your budget and light taste, I recommend the low-fat chicken salad set: estimated 23 min delivery, 31.8 yuan after discounts. The backup is tomato beef rice noodles.",
+          fallback: "I understand. For a more accurate answer, I will consider your budget, location, order history, coupons, and current order status. You can ask about coupons, comparison, delays, refund rules, or after-sales support."
+        }
+      }
+    };
+
+    const replyCategories = [
+      { id: "deal", keys: ["优惠", "券", "省钱", "满减", "会员", "혜택", "쿠폰", "할인", "회원", "coupon", "discount", "save", "member"] },
+      { id: "issue", keys: ["延迟", "配送", "没到", "订单异常", "缺货", "错误", "지연", "배송", "품절", "오류", "delay", "delivery", "stockout", "late", "issue"] },
+      { id: "rule", keys: ["退款", "规则", "政策", "怎么用", "说明", "환불", "규칙", "정책", "설명", "refund", "rule", "policy", "explain"] },
+      { id: "compare", keys: ["比较", "比", "评分", "价格", "商品", "哪家", "비교", "평점", "가격", "상품", "compare", "rating", "price", "product"] },
+      { id: "service", keys: ["售后", "发票", "改地址", "改订单", "补偿", "处理", "사후", "영수증", "수정", "보상", "처리", "support", "invoice", "compensation", "modify"] },
+      { id: "food", keys: ["清淡", "午餐", "吃", "推荐", "预算", "最快", "划算", "담백", "점심", "추천", "예산", "빠른", "light", "lunch", "recommend", "budget", "fast", "value"] }
+    ];
+
+    function setTexts(selector, values, setter = "textContent") {
+      document.querySelectorAll(selector).forEach((node, index) => {
+        if (values[index] !== undefined) node[setter] = values[index];
+      });
+    }
+
+    function renderSeedChat() {
+      const t = copy[currentLang];
+      chat.innerHTML = `
+        <div class="message bot">${t.seedBot}</div>
+        <div class="message user">${t.seedUser}</div>
+        <div class="smart-card">
+          <div class="smart-head">
+            <strong>${t.smartTitle}</strong>
+            <span class="score">${t.score}</span>
+          </div>
+          <div class="choice">
+            <div>
+              <strong>${t.choice1Title}</strong>
+              <span>${t.choice1Desc}</span>
+            </div>
+            <div class="price">¥31.8</div>
+          </div>
+          <div class="choice">
+            <div>
+              <strong>${t.choice2Title}</strong>
+              <span>${t.choice2Desc}</span>
+            </div>
+            <div class="price">¥29.5</div>
+          </div>
+        </div>
+        <div class="alert">
+          <div class="alert-icon">!</div>
+          <div><strong>${t.alertTitle}</strong>${t.alertText}</div>
+        </div>
+        <div class="message bot">${t.seedBot2}</div>
+        <div class="typing" id="typing" aria-label="AI is typing">
+          <i></i>
+          <i></i>
+          <i></i>
+        </div>
+      `;
+      chat.scrollTop = 0;
+    }
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      const t = copy[lang];
+      document.documentElement.lang = t.htmlLang;
+      document.title = t.title;
+      document.querySelector(".brand h1").textContent = t.title;
+      document.querySelector(".brand p").textContent = t.subtitle;
+      document.querySelector(".assistant-title strong").textContent = t.assistant;
+      document.querySelector(".assistant-title span").textContent = t.assistantSub;
+      setTexts(".tag", t.tags);
+      setTexts(".context-pill", t.contexts);
+      setTexts(".section h2", t.sections.map(item => item[0]));
+      setTexts(".section > p", t.sections.map(item => item[1]));
+      setTexts(".feature h3", t.features.map(item => item[0]));
+      setTexts(".feature p", t.features.map(item => item[1]));
+      setTexts(".step h3", t.steps.map(item => item[0]));
+      setTexts(".step p", t.steps.map(item => item[1]));
+      setTexts(".map-item span", t.maps);
+      setTexts(".bottom-actions button", t.bottom);
+      sendBtn.textContent = t.send;
+      input.value = t.inputValue;
+      quickButtons.forEach((button, index) => {
+        const [icon, label, prompt] = t.quick[index];
+        button.innerHTML = `<b>${icon}</b>${label}`;
+        button.dataset.prompt = prompt;
+      });
+      langButtons.forEach(button => {
+        button.classList.toggle("is-active", button.dataset.lang === lang);
+      });
+      renderSeedChat();
+    }
+
+    function addMessage(text, type) {
+      const typing = document.querySelector("#typing");
+      const message = document.createElement("div");
+      message.className = `message ${type}`;
+      message.textContent = text;
+      chat.insertBefore(message, typing);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function buildReply(text) {
+      const normalized = text.trim().toLowerCase();
+      const category = replyCategories.find(item => item.keys.some(key => normalized.includes(key.toLowerCase())));
+      const replyId = category ? category.id : "fallback";
+      return copy[currentLang].replies[replyId];
+    }
+
+    function sendMessage(text = input.value) {
+      const value = text.trim();
+      if (!value) return;
+      const typing = document.querySelector("#typing");
+      addMessage(value, "user");
+      input.value = "";
+      typing.classList.add("is-visible");
+      chat.scrollTop = chat.scrollHeight;
+
+      window.setTimeout(() => {
+        typing.classList.remove("is-visible");
+        addMessage(buildReply(value), "bot");
+      }, 520);
+    }
+
+    sendBtn.addEventListener("click", () => sendMessage());
+    input.addEventListener("keydown", event => {
+      if (event.key === "Enter") sendMessage();
+    });
+    quickButtons.forEach(button => {
+      button.addEventListener("click", () => sendMessage(button.dataset.prompt));
+    });
+    langButtons.forEach(button => {
+      button.addEventListener("click", () => applyLanguage(button.dataset.lang));
+    });
+    applyLanguage("zh");
+  </script>
+</body>
+</html>
